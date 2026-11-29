@@ -8,20 +8,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WorkOrder extends Model
 {
-    protected $table = 'work_orders';
-
     protected $fillable = [
-        'job_number', 'customer_id', 'assigned_to', 'title', 'description', 'status',
-        'priority', 'scheduled_start', 'scheduled_end', 'estimated_value', 'actual_value', 'address',
+        'wo_number', 'customer_id', 'project_id', 'assigned_to', 'title',
+        'priority', 'status', 'scheduled_for', 'completed_at', 'checklist', 'notes',
     ];
 
     protected function casts(): array
     {
         return [
-            'scheduled_start' => 'date',
-            'scheduled_end' => 'date',
-            'estimated_value' => 'decimal:2',
-            'actual_value' => 'decimal:2',
+            'scheduled_for' => 'datetime',
+            'completed_at' => 'datetime',
+            'checklist' => 'array',
         ];
     }
 
@@ -30,18 +27,18 @@ class WorkOrder extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
-    public function invoices(): HasMany
+    public function timeEntries(): HasMany
     {
-        return $this->hasMany(Invoice::class, 'work_order_id');
-    }
-
-    public function appointments(): HasMany
-    {
-        return $this->hasMany(Appointment::class, 'work_order_id');
+        return $this->hasMany(TimeEntry::class);
     }
 }
